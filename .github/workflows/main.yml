@@ -1,0 +1,45 @@
+
+name: Build Imran Football APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "imran_football_offline_v1-1.zip"
+      - ".github/workflows/main.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: تنزيل المشروع
+        uses: actions/checkout@v4
+
+      - name: تجهيز جافا
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: تجهيز Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: فك ملفات المشروع
+        run: |
+          mkdir -p extracted
+          unzip -q imran_football_offline_v1-1.zip -d extracted
+          cd extracted/imran_football_offline
+        
+          sed -i 's/r.clamp(1.0, 10.0)/r.clamp(1.0, 10.0).toDouble()/' lib/main.dart
+          flutter create . --platforms=android
+          flutter pub get
+          flutter build apk --release
+
+      - name: حفظ ملف APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Imran-Football-APK
+          path: extracted/imran_football_offline/build/app/outputs/flutter-apk/app-release.apk
